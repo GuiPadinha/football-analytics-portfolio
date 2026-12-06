@@ -6,6 +6,25 @@ Add new entries at the top. Move old entries to PROGRESS_ARCHIVE.md when this fi
 
 ---
 
+## 2026-12-06 — Phase 5b closed: the negative finishing result, published
+
+Guilherme: "publica o negativo e procede" (the open decision from 2026-11-16).
+- **The analysis is now reproducible in the repo.** The 2026-11-16 numbers came from an ad hoc
+  script; `src/finishing.py` now has `la_liga_seasons` (17 seasons oldest first, the full
+  2015/16 slotted in by the year in its label), `read_la_liga_shots` (open play, penalties out),
+  `summarise` (team effect, tau, the top contributor, forward test with and without him) and
+  `python -m src.finishing` (~75 s) → `app_data/finishing.json`. Reproduced exactly: 20,908
+  shots, Barcelona +255 on 8,148 shots in 17 of 17 seasons, tau 0.026 (0.015-0.030), Messi +81
+  (shrunk +59), forward gain 0.00027 (0.00001-0.00052, a 9.0% error cut), without Messi 1.5%
+  (-0.00020 to 0.00031). **Not reproduced:** the log's "naive tau 0.051"; this recipe gives
+  0.029 (raw xG, 30+ shots). Not published, so left as is.
+- **How it works:** new section "Is finishing a skill that lasts?", every figure from the JSON
+  (`views/data.load_finishing_summary`); section 2 points to it. README Module A gets the result
+  and its two lessons; "What's next" now says finishing beyond one club (Understat).
+- Tests: 2 in `test_finishing.py` (season order; `summarise` names the planted star and reruns
+  without him), 1 smoke test that the page quotes the file. Docs: ROADMAP (Phase 5 row, 5b ✅),
+  PRODUCT_SPEC, ARCHITECTURE, CLAUDE.md. StatsBomb rechecked: still no World Cup 2026.
+
 ## 2026-11-16 (session close) — Phase 5b, steps 6 and the finishing model
 
 Commits this session: 2d4b0cc, b23ee7f, 4d9bf50, ee6bc8f (dbt steps 2-5 + README), 6679b2b (step 6),
@@ -95,32 +114,6 @@ Guilherme: "status, next steps e procede".
   ranking in the app on this; the decision is Guilherme's (plan file, "Open decision").
 
 ---
-
-## 2026-11-14 (night) — dbt expansion, step 1 done: the player table from raw events
-
-Guilherme: "commit e push e procede". The pilot went out as `b509319`; this is the rest of step 1.
-- **Landing grew:** lineups, one row per stint (a player's spell in one position), and the
-  season's match sheet (the one small download; team names are canonical there). Seven more
-  event columns joined the contract, so the Premier League was re-landed with `--force`.
-- **Models:** `stg_lineup_stints`, `stg_matches`; `int_team_names` (a source's team name → the
-  sheet's), `int_player_match_minutes`, `int_player_seasons` (group by most season minutes),
-  `int_player_match_actions` (16 counts, outfield and goalkeeper, as `count(*) filter`);
-  marts `player_per90_outfield` and `player_per90_goalkeepers`. The 26 position labels are a
-  dbt seed. The action lists and the per-90 SQL are macros, shared with the parity tests.
-- **Parity with `app_data/player_per90.parquet`, Premier League 2015/16:** 300 outfield players
-  and 27 goalkeepers, same group and nickname, same counts, minutes and rates within 1e-9.
-  `dbt build`: 53 of 53. Negative controls: a misspelt tackle and punch failed both tests (300
-  and 27 rows); sorting the group minutes the wrong way failed 171 players.
-- **Without the raw layer** (CI): 20 nodes, green.
-- **Then all nine leagues** (commit after `b205143`): `python -m src.landing --all` landed the
-  manifest's 16 datasets (2,616 matches, 796 MB, ~12 min). The parity tests now compare every
-  landed league of the app, joined on competition (a `competitions` seed carries the app's
-  names): **2,170 players, the app's whole StatsBomb pool** (2,001 outfield + 169 keepers),
-  57 of 57 in 58 s. `int_team_names` renamed 40 match/source names. A new warn-level test lists
-  app leagues not landed, so parity on one league cannot pass for parity on nine.
-  `tests/test_warehouse_seeds.py` keeps the two seeds equal to the Python constants.
-- **CI and live app after `b205143`:** tests green; Home renders ("Scout by data").
-- **Next:** the incremental model (step 2), dbt docs (3), the app as an exposure (4).
 
 ---
 

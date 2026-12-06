@@ -108,6 +108,24 @@ Goals minus xG gives the over- and underperformers. Agüero, Mahrez and Kane top
 
 ![PL 2015/16 xG ranking](outputs/pl_2015_16_xg_ranking.png)
 
+**But is finishing a skill that lasts? Mostly no, with one exception.** One season can't separate
+finishing from luck, so `src/finishing.py` pools 17 La Liga seasons (2004/05 to 2020/21, 20,908
+shots, penalties out) in an empirical Bayes model with shrinkage. Three layers come off in turn:
+- **The team.** Barcelona out-scored the model in all 17 seasons (+255 goals on 8,148 shots), so
+  each shot is judged against the shooter's own teammates that season (leave-one-out, or the star
+  would be measured against himself).
+- **What's left is real in-sample:** finishing skill spreads by about 2.6 goals per 100 shots
+  between players (90% interval 1.5 to 3.0), clearly above zero.
+- **The forward test says how little that is worth.** Fit on past seasons, predict the next (113
+  player-seasons): knowing a player's past finishing cuts the error by 9%. **Without Messi, 1.5%,
+  and the interval includes zero.**
+
+So the app ranks nobody as a finisher; How it works shows the result instead. Two lessons kept:
+in-sample significance is not out-of-sample usefulness, and one outlier can carry an aggregate
+result, so always rerun without the biggest contributor. The sample is one club's seasons: this
+reads "not detectable here", not "finishing skill doesn't exist". `python -m src.finishing`
+reruns it from the warehouse and writes `app_data/finishing.json`.
+
 ---
 
 ## Module B — Player similarity
@@ -214,6 +232,8 @@ python -m tools.warehouse              # dbt build: every model and test, in mem
 python -m tools.warehouse --persist    # the same into a DuckDB file, which the app build reads
 python -m src.app_data                 # rebuild the app's tables from it (~1 min)
 python -m src.app_data --from-pandas   # ...or without the warehouse, the StatsBomb tables by pandas
+python -m src.landing --finishing      # + the 16 Barcelona seasons, then --persist again
+python -m src.finishing                # pooled finishing over 17 La Liga seasons -> app_data/finishing.json
 ```
 
 No API key: `statsbombpy` downloads StatsBomb's open data directly. Downloaded matches are cached
@@ -250,10 +270,9 @@ Altair · dbt + DuckDB · GitHub Actions.
 
 ## What's next
 
-- **Finishing skill, said honestly.** Pooled over 17 La Liga seasons (`src/finishing.py`), players
-  do differ in finishing, but a forward test (fit on past seasons, predict the next) shows only a
-  small gain, and it vanishes without Messi. Next: publish that result in the app and add more
-  leagues before ranking anyone.
+- **Finishing beyond one club.** The pooled finishing result (Module A above) rests on Barcelona's
+  seasons; many seasons of other teams (Understat) would test whether anyone but Messi is a
+  finisher the data can tell apart.
 - **More data and models:** StatsBomb 360 freeze frames (defender positions at each shot) for a
   360-context xG and post-shot xG; current-season men's shots via Understat.
 - **Module C, performance under pressure:** scoped in `docs/MODULES.md`, not started.

@@ -82,7 +82,7 @@ The pages are thin: what they say is decided in tested `src/` functions.
 | Leaderboard | `profile.build_leaderboard` | [profile.py](../src/profile.py) |
 | Build a player | `profile.build_your_own` (a slider standing → that quantile of the group's league-adjusted rate, then `rank_matches`) | [profile.py](../src/profile.py) |
 | Market value | `build_market_value_table` (precomputed), `profile.market_value_of` | [market_value.py](../src/market_value.py) |
-| How it works | `metrics.json`, `compute_silhouette_scores` | [metrics.py](../src/metrics.py), [similarity.py](../src/similarity.py) |
+| How it works | `metrics.json`, `compute_silhouette_scores`, `app_data/finishing.json` (pooled finishing, `python -m src.finishing`, needs the warehouse) | [metrics.py](../src/metrics.py), [similarity.py](../src/similarity.py), [finishing.py](../src/finishing.py) |
 
 ---
 
@@ -99,7 +99,8 @@ src/ (offline, slow)  ──python -m src.app_data──►  app_data/*.parquet 
 ```
 
 - `app_data/` holds four Parquet files (player pool with clusters, the Premier League xG table, the
-  shots with predicted xG, market values) and `findings.json`. It is committed because it is small
+  shots with predicted xG, market values), `findings.json` and `finishing.json` (written by
+  `python -m src.finishing`, not by `src.app_data`: it needs the warehouse). It is committed because it is small
   enough not to need Git LFS. The app also reads `metrics.json`.
 - `requirements.txt` is the app's runtime only, which is exactly what Streamlit Cloud installs. It
   has no matplotlib: the app draws with Altair, which Streamlit installs. CI's `app-runtime` job

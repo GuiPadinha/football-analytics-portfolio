@@ -1,0 +1,38 @@
+{
+  "competition": "La Liga",
+  "seasons": 17,
+  "first_season": "2004/05",
+  "last_season": "2020/21",
+  "shots": 20908,
+  "min_shots": 30,
+  "players": 156,
+  "team": {
+    "name": "Barcelona",
+    "shots": 8148,
+    "surplus_goals": 255.27949964089163,
+    "seasons_above_model": 17
+  },
+  "skill_sd_per_shot": 0.026063104068395886,
+  "skill_sd_low": 0.014907875255907185,
+  "skill_sd_high": 0.02967344321480749,
+  "top": {
+    "name": "Lionel Messi",
+    "shots": 2278,
+    "surplus_goals": 80.79061490390188,
+    "shrunk_surplus_goals": 59.44750261227344
+  },
+  "forward": {
+    "rows": 113,
+    "error_cut": 0.08991065004582799,
+    "gain": 0.00026989026961447013,
+    "gain_low": 6.365481482463077e-06,
+    "gain_high": 0.0005227722696663109
+  },
+  "forward_without_top": {
+    "rows": 98,
+    "error_cut": 0.014933364168097069,
+    "gain": 5.399686207035537e-05,
+    "gain_low": -0.00019913830404599844,
+    "gain_high": 0.0003096236464569515
+  }
+}

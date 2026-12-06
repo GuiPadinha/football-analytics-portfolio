@@ -1,7 +1,7 @@
 # Progress Log — Historical (S1–S8, Phase 0–3)
 
 Sessions from 2026-06-28 through 2026-10-10 (archived 2026-10-03; the 2026-10-02/03, 10-06 and
-10-10 entries moved here on 2026-10-17, the 10-10 evening, 10-17 morning, 10-17 afternoon and 10-17 late-afternoon ones on 2026-11-12; 11-12 late afternoon on 2026-11-15).
+10-10 entries moved here on 2026-10-17, the 10-10 evening, 10-17 morning, 10-17 afternoon and 10-17 late-afternoon ones on 2026-11-12; 11-12 late afternoon on 2026-11-15; 11-14 night on 2026-12-06).
 Committed work only.
 → Recent sessions: [PROGRESS.md](PROGRESS.md)
 
@@ -2359,5 +2359,33 @@ Guilherme said "procede" to a pilot of the landing step. Not committed yet.
 - **Next:** the same for the player table (`similarity.py`'s extraction half, with lineups for
   minutes), then the incremental model. The xG model itself stays in Python: SQL builds
   features and aggregates, scikit-learn scores.
+
+---
+
+## 2026-11-14 (night) — dbt expansion, step 1 done: the player table from raw events
+
+Guilherme: "commit e push e procede". The pilot went out as `b509319`; this is the rest of step 1.
+- **Landing grew:** lineups, one row per stint (a player's spell in one position), and the
+  season's match sheet (the one small download; team names are canonical there). Seven more
+  event columns joined the contract, so the Premier League was re-landed with `--force`.
+- **Models:** `stg_lineup_stints`, `stg_matches`; `int_team_names` (a source's team name → the
+  sheet's), `int_player_match_minutes`, `int_player_seasons` (group by most season minutes),
+  `int_player_match_actions` (16 counts, outfield and goalkeeper, as `count(*) filter`);
+  marts `player_per90_outfield` and `player_per90_goalkeepers`. The 26 position labels are a
+  dbt seed. The action lists and the per-90 SQL are macros, shared with the parity tests.
+- **Parity with `app_data/player_per90.parquet`, Premier League 2015/16:** 300 outfield players
+  and 27 goalkeepers, same group and nickname, same counts, minutes and rates within 1e-9.
+  `dbt build`: 53 of 53. Negative controls: a misspelt tackle and punch failed both tests (300
+  and 27 rows); sorting the group minutes the wrong way failed 171 players.
+- **Without the raw layer** (CI): 20 nodes, green.
+- **Then all nine leagues** (commit after `b205143`): `python -m src.landing --all` landed the
+  manifest's 16 datasets (2,616 matches, 796 MB, ~12 min). The parity tests now compare every
+  landed league of the app, joined on competition (a `competitions` seed carries the app's
+  names): **2,170 players, the app's whole StatsBomb pool** (2,001 outfield + 169 keepers),
+  57 of 57 in 58 s. `int_team_names` renamed 40 match/source names. A new warn-level test lists
+  app leagues not landed, so parity on one league cannot pass for parity on nine.
+  `tests/test_warehouse_seeds.py` keeps the two seeds equal to the Python constants.
+- **CI and live app after `b205143`:** tests green; Home renders ("Scout by data").
+- **Next:** the incremental model (step 2), dbt docs (3), the app as an exposure (4).
 
 ---

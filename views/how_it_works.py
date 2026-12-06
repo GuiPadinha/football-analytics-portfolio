@@ -13,7 +13,7 @@ from src.presentation import feature_columns_for
 from src.profile import finishing_census
 from src.similarity import compute_silhouette_scores
 from views import components as ui
-from views.data import load_metrics, load_pool
+from views.data import load_finishing_summary, load_metrics, load_pool
 
 REPO_URL = "https://github.com/GuiPadinha/football-analytics-portfolio/blob/main/docs"
 OUTFIELD_AND_KEEPERS = ["Defender", "Midfielder", "Forward", "Goalkeeper"]
@@ -38,6 +38,8 @@ def census_of_finishing():
 
 
 census = census_of_finishing()
+finishing = load_finishing_summary()
+forward, without_top = finishing["forward"], finishing["forward_without_top"]
 
 
 @st.cache_data
@@ -108,7 +110,8 @@ prose(
     "10, from the same shots. A tally outside that range is one the text calls likely skill, or more than bad luck.\n\n"
     f"That range is the honest limit of one season. Of the {census['players']} players whose chances were worth two goals or "
     f"more, {census['outside']} scored outside their range, and luck alone would put about {census['expected_outside']:.0f} "
-    "there. One season can't tell the finishers from the lucky; it takes several.\n\n"
+    f"there. One season can't tell the finishers from the lucky; it takes several (below: what {finishing['seasons']} "
+    "seasons show).\n\n"
     "Each shot is rated by a model that never saw the match it came from, so a player's own shots don't set the bar he is "
     "judged against. The shot model's own error is left out of the range: it is about a twelfth of the luck. "
     "One simplification remains: shots are not independent (a rebound exists only because the first shot missed)."
@@ -152,6 +155,32 @@ prose(
     "need no hard boundaries, rather than on cluster labels."
 )
 st.dataframe(silhouettes(), hide_index=True, width="stretch")
+
+st.html(ui.section_title(
+    "Is finishing a skill that lasts?",
+    f"{finishing['seasons']} seasons of {finishing['competition']}, one exception",
+))
+prose(
+    "One season can't tell finishing from luck, so this pools every season the open data has for one league: "
+    f"{finishing['shots']:,} {finishing['competition']} shots from {finishing['first_season']} to "
+    f"{finishing['last_season']}, penalties out, each rated by the same shot model. The open La Liga data follows one "
+    f"club, so the sample is mostly {finishing['team']['name']} and its opponents.\n\n"
+    f"**A team effect comes out first.** {finishing['team']['name']} scored {finishing['team']['surplus_goals']:.0f} more "
+    f"goals than its {finishing['team']['shots']:,} shots were worth, above the model in "
+    f"{finishing['team']['seasons_above_model']} of {finishing['seasons']} seasons. That belongs to the team (chances "
+    "the model can't see, or a system that makes them), so each shot is judged against the shooter's own teammates "
+    "that season.\n\n"
+    f"**Then finishers do differ.** Among the {finishing['players']} players with {finishing['min_shots']}+ shots, true "
+    f"finishing skill spreads by about {finishing['skill_sd_per_shot'] * 100:.1f} goals per 100 shots (90% interval "
+    f"{finishing['skill_sd_low'] * 100:.1f} to {finishing['skill_sd_high'] * 100:.1f}), clearly above zero.\n\n"
+    "**But it barely predicts, and the prediction is one player.** Fit on the seasons so far, predict each player's "
+    f"next season ({forward['rows']} player-seasons): knowing his past finishing cuts the error by "
+    f"{forward['error_cut']:.0%} against treating everyone alike. Take out {finishing['top']['name']} "
+    f"({finishing['top']['surplus_goals']:+.0f} goals over his teammates' baseline, on {finishing['top']['shots']:,} "
+    f"shots) and the cut falls to {without_top['error_cut']:.1%}, with an interval that includes zero.\n\n"
+    "So no page ranks finishers: a player's goals against his chances come with that season's luck range and nothing "
+    "more. With one club's seasons this reads \"not detectable here\", not \"finishing skill doesn't exist\"."
+)
 
 st.html(ui.section_title("Limits, stated plainly"))
 prose(

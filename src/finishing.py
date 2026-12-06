@@ -10,14 +10,20 @@ little his shots can tell skill from luck. The tau^2 estimate also answers the h
 question: is it distinguishable from zero?
 
 Pure functions over a shot table (`player`, `is_goal`, `predicted_xg`, optionally `season_id`);
-the warehouse read and the model scoring are at the bottom.
+the warehouse read, the model scoring and the published summary (`python -m src.finishing`
+writes `app_data/finishing.json`) are at the bottom.
 """
+
+import json
+import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from src import config
 from src.models import build_feature_matrix, out_of_fold_xg, train_logistic_regression
+from src.presentation import popular_name
 
 MIN_SHOTS = 30  # below this a player's surplus is mostly luck; he stays out of the tau^2 estimate
 BOOTSTRAP_DRAWS = 1000
@@ -303,3 +309,154 @@ def score_shots(shots, train_shots):
     if len(inside):
         predicted[in_train] = out_of_fold_xg(inside)
     return predicted
+
+
+# What the app publishes: the result, not a ranking. `python -m src.finishing` reruns the whole
+# analysis from the persisted warehouse and writes this small file; the How it works page reads
+# it, so no figure on the page is typed by hand.
+SUMMARY_PATH = Path(__file__).resolve().parent.parent / "app_data" / "finishing.json"
+SEASON_YEAR = re.compile(r"(\d{4})/\d{2}")
+
+
+def la_liga_seasons():
+    """The 17 La Liga seasons in the warehouse, oldest first.
+
+    The 16 Barcelona seasons (`config.FINISHING_SETS`) plus the one full 2015/16 season. Season
+    ids are not chronological, so the order comes from the year in each label.
+
+    Returns:
+        list[config.Dataset]: oldest first.
+    """
+    seasons = [*config.FINISHING_SETS, config.LA_LIGA_2015_16_FULL]
+    return sorted(seasons, key=lambda d: int(SEASON_YEAR.search(d.label).group(1)))
+
+
+def short_season(dataset):
+    """The "2004/05" part of a dataset's label."""
+    return SEASON_YEAR.search(dataset.label).group(0)
+
+
+def summarise(shots, seasons, nicknames=None, draws=BOOTSTRAP_DRAWS):
+    """The published result: team effect, skill spread, and the forward test with and without
+    the biggest contributor.
+
+    The forward test is the claim that matters: skill that exists in-sample but does not predict
+    the next season is no basis for a ranking. Rerunning it without the player with the largest
+    surplus checks whether one outlier carries the whole result (here, it does).
+
+    Args:
+        shots (pandas.DataFrame): scored shots: `player`, `team`, `season_id`, `is_goal`,
+            `predicted_xg` (raw, not team-adjusted).
+        seasons (list[config.Dataset]): oldest first, as `la_liga_seasons`.
+        nicknames (dict or None): player to popular name, for the text.
+        draws (int): bootstrap resamples, for both intervals.
+
+    Returns:
+        dict: JSON-ready figures; per-shot rates stay per shot, the page scales them.
+    """
+    nicknames = nicknames or {}
+    team = shots["team"].value_counts().idxmax()  # the open La Liga data follows one club
+    team_shots = shots[shots["team"] == team]
+    by_season = (team_shots["is_goal"].astype(float) - team_shots["predicted_xg"]).groupby(
+        team_shots["season_id"]).sum()
+
+    adjusted = shots.assign(predicted_xg=team_adjusted_xg(shots))
+    totals = player_totals(adjusted)
+    totals = totals[totals["shots"] >= MIN_SHOTS]
+    tau_squared = estimate_tau_squared(totals)
+    low, high = bootstrap_tau_squared(totals, draws=draws)
+    shrunk = shrink(totals, tau_squared)
+    top = shrunk.sort_values("surplus").iloc[-1]
+
+    order = [d.season_id for d in seasons]
+    forward = forward_check(adjusted, order, draws=draws)
+    without_top = forward_check(adjusted[adjusted["player"] != top["player"]], order, draws=draws)
+
+    def forward_figures(result):
+        return {
+            "rows": result["rows"],
+            "error_cut": result["gain"] / result["mse_shift"],
+            "gain": result["gain"], "gain_low": result["gain_low"], "gain_high": result["gain_high"],
+        }
+
+    return {
+        "competition": "La Liga",
+        "seasons": len(seasons),
+        "first_season": short_season(seasons[0]),
+        "last_season": short_season(seasons[-1]),
+        "shots": len(shots),
+        "min_shots": MIN_SHOTS,
+        "players": len(totals),
+        "team": {
+            "name": team,
+            "shots": len(team_shots),
+            "surplus_goals": float(by_season.sum()),
+            "seasons_above_model": int((by_season > 0).sum()),
+        },
+        "skill_sd_per_shot": tau_squared ** 0.5,
+        "skill_sd_low": low ** 0.5,
+        "skill_sd_high": high ** 0.5,
+        "top": {
+            "name": popular_name(top["player"], nicknames.get(top["player"])),
+            "shots": int(top["shots"]),
+            "surplus_goals": float(top["surplus"]),
+            "shrunk_surplus_goals": float(top["shrunk_surplus"]),
+        },
+        "forward": forward_figures(forward),
+        "forward_without_top": forward_figures(without_top),
+    }
+
+
+def read_la_liga_shots(connection, seasons):
+    """Every open-play La Liga shot in the warehouse (penalties out), with the model's features.
+
+    Args:
+        connection (duckdb.DuckDBPyConnection): the persisted warehouse.
+        seasons (list[config.Dataset]): the seasons wanted.
+
+    Returns:
+        pandas.DataFrame: `int_shot_features` rows.
+    """
+    from src.warehouse_tables import SHOT_FEATURES_MODEL
+
+    ids = [d.season_id for d in seasons]
+    table = connection.execute(
+        f"select * from {SHOT_FEATURES_MODEL} where competition_id = ? and not is_penalty "
+        f"and season_id in ({', '.join('?' * len(ids))})",
+        [config.LA_LIGA_2015_16_FULL.comp_id, *ids],
+    ).df()
+    # A sum over a window is a 128-bit integer in DuckDB, which pandas hands back as float.
+    table["game_state_score_diff"] = table["game_state_score_diff"].astype("int64")
+    return table
+
+
+def read_nicknames(connection):
+    """Player to StatsBomb nickname, La Liga only, from the warehouse's player seasons."""
+    rows = connection.execute(
+        "select distinct player, nickname from int_player_seasons "
+        "where competition_id = ? and nickname is not null",
+        [config.LA_LIGA_2015_16_FULL.comp_id],
+    ).fetchall()
+    return dict(rows)
+
+
+def main():
+    """Rerun the analysis from the warehouse and the cache, and write `SUMMARY_PATH` (~75 s)."""
+    from src.features import build_training_dataset
+    from src.warehouse_tables import connect_warehouse
+
+    seasons = la_liga_seasons()
+    with connect_warehouse() as connection:
+        shots = read_la_liga_shots(connection, seasons)
+        nicknames = read_nicknames(connection)
+    shots["predicted_xg"] = score_shots(shots, build_training_dataset(config.TRAIN_SETS))
+    summary = summarise(shots, seasons, nicknames)
+    SUMMARY_PATH.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
+                            newline="\n")
+    print(f"Wrote {SUMMARY_PATH.name}: skill spread {summary['skill_sd_per_shot']:.3f} per shot, "
+          f"forward error cut {summary['forward']['error_cut']:.1%}, "
+          f"{summary['forward_without_top']['error_cut']:.1%} without {summary['top']['name']}.")
+
+
+if __name__ == "__main__":
+    main()

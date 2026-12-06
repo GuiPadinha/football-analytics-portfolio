@@ -4,11 +4,11 @@ Project source of truth. Read this first every session, then load linked docs on
 
 ---
 
-## Current Status (updated 2026-11-15)
+## Current Status (updated 2026-12-06)
 
 **Where we are:** Phases 0–4 ✅ (4e, new data sources + 360, open since 2026-10-03), 5a ✅
-(2026-11-12, a luck range per player), 8 ✅ ([live app](https://gpfootball-analytics-portfolio.streamlit.app),
-the conclusions-first redesign of 2026-10), 9 ongoing; 5b built, not shown in the app; 6–7 not started. History:
+(2026-11-12, a luck range per player), 5b ✅ (2026-12-06, negative result published), 8 ✅ ([live app](https://gpfootball-analytics-portfolio.streamlit.app),
+the conclusions-first redesign of 2026-10), 9 ongoing; 6–7 not started. History:
 [docs/PROGRESS.md](docs/PROGRESS.md) and PROGRESS_ARCHIVE.md; phases and backlog:
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -29,13 +29,13 @@ the conclusions-first redesign of 2026-10), 9 ongoing; 5b built, not shown in th
 2. **Half-updated deploys:** fixed in code on 2026-11-14 (`src/freshness.py`; ML_TOOLING.md), not
    yet proven on Cloud. After the next push that changes a shared module, check every new or
    changed page live; if one breaks, reboot (share.streamlit.io, app, ⋮, Reboot) and reopen it.
-3. **Phase 5b** (pooled finishing): model and validation built (`src/finishing.py`, 16 Barcelona
-   seasons landed, PROGRESS 2026-11-15/16). Result: tau 0.026 per shot vs teammates, but the
-   forward test's gain (9% less error) disappears without Messi, so no per-player ranking is in
-   the app. **Open decision (Guilherme): publish the negative result in How it works + README
-   (recommended), or show per-player values with a caveat.** Then check every changed page live.
-4. More men's data, if wanted: Understat (Phase 4e list). Wyscout shots rejected for xG on 10-17
-   (ML_LEARNING_LOG.md); MPG Stats parked (DATA.md).
+3. **Phase 5b ✅ 2026-12-06** (Guilherme: publish the negative result). `python -m src.finishing`
+   reruns it from the warehouse (~75 s) into `app_data/finishing.json`; How it works and README
+   Module A show it. Rerun it after a change to the xG model or the La Liga landing.
+4. More men's data, if wanted: Understat (Phase 4e list), which would also test 5b beyond one
+   club. Wyscout shots rejected for xG on 10-17 (ML_LEARNING_LOG.md); MPG Stats parked (DATA.md).
+5. **Keep-alive deadline:** GitHub pauses the scheduled keep-alive after 60 days without a commit.
+   Count from the last push (Calendar reminder on 2027-02-01, from the 2026-12-06 push).
 
 **Where things live:** working tree `G:\My Drive\Projetos\football-analytics-portfolio` (Google
 Drive). **`.git` is deliberately outside Drive**, in `C:\dev\gitdirs\football-analytics-portfolio.git`

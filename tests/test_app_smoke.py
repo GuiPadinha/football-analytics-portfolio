@@ -235,6 +235,18 @@ def test_how_it_works_quotes_the_numbers_from_metrics_json():
     assert f"{metrics['xg']['n_train_shots']:,} shots" in text
 
 
+def test_how_it_works_quotes_the_finishing_result_from_its_file():
+    import json
+
+    finishing = json.loads((REPO_ROOT / "app_data" / "finishing.json").read_text(encoding="utf-8"))
+    at = _run("how_it_works")
+    _assert_clean(at)
+    text = " ".join(m.value for m in at.markdown)
+    assert f"{finishing['shots']:,} La Liga shots" in text
+    assert f"Take out {finishing['top']['name']}" in text
+    assert "no page ranks finishers" in text
+
+
 def test_build_a_player_says_it_is_a_toy_and_answers_for_both_games():
     at = _run("build")
     _assert_clean(at)

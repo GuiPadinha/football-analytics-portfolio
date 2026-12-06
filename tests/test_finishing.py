@@ -101,3 +101,32 @@ def test_the_forward_check_sees_real_skill_and_not_imaginary_skill():
     none, _ = simulate(tau=0.0, players=300, shots_each=240, seasons=4, seed=4)
     nothing = forward_check(none, [0, 1, 2, 3], draws=200)
     assert nothing["gain_low"] <= 0 <= nothing["gain_high"] or nothing["gain_high"] < 0.0002
+
+
+def test_la_liga_seasons_run_oldest_first_with_the_full_season_slotted_in():
+    from src import config
+    from src.finishing import la_liga_seasons, short_season
+
+    seasons = la_liga_seasons()
+    years = [int(short_season(d)[:4]) for d in seasons]
+    assert len(seasons) == 17 and years == sorted(years)
+    assert config.LA_LIGA_2015_16_FULL in seasons
+    assert short_season(seasons[0]) == "2004/05" and short_season(seasons[-1]) == "2020/21"
+
+
+def test_the_summary_names_the_biggest_contributor_and_reruns_without_him():
+    """One player with real skill among average ones: he is the 'top', and without him the
+    forward test has fewer rows."""
+    from src.config import Dataset
+    from src.finishing import summarise
+
+    shots, _ = simulate(tau=0.0, players=120, shots_each=160, seasons=4, seed=5)
+    star = shots["player"] == 0
+    shots.loc[star, "is_goal"] = np.random.default_rng(6).random(star.sum()) < shots.loc[star, "predicted_xg"] + 0.15
+    shots["team"] = np.where(shots["player"] < 60, "Club", "Rivals")
+    seasons = [Dataset(1, s, "league", f"Test {2000 + s}/{s + 1:02d}", has_360=False) for s in range(4)]
+    summary = summarise(shots, seasons, nicknames={0: "The Star"}, draws=50)
+    assert summary["top"]["name"] == "The Star"
+    assert summary["forward_without_top"]["rows"] < summary["forward"]["rows"]
+    assert summary["first_season"] == "2000/01" and summary["seasons"] == 4
+    assert summary["team"]["name"] in {"Club", "Rivals"}

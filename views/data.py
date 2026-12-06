@@ -53,6 +53,13 @@ def load_findings():
 
 
 @st.cache_data
+def load_finishing_summary():
+    """The pooled finishing result over 17 La Liga seasons (`python -m src.finishing`): what
+    How it works says about finishing skill, and why no page ranks finishers."""
+    return json.loads((APP_DATA_DIR / "finishing.json").read_text(encoding="utf-8"))
+
+
+@st.cache_data
 def player_options():
     """`(labels, key_by_label)` for every search box: "Name (Club) · League", sorted. A label is
     the popular name, so a fan finds "Philippe Coutinho" without knowing his legal name."""

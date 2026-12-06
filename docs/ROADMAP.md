@@ -27,7 +27,7 @@ was folded in — the old Phase 3 (360 xG) and Phase 5 (product) moved *later* b
 | **2** | ML rigor: cross-validation, scaled logistic, baseline feature engineering, calibrated GBM, silhouette, minutes-weighted position | 2 | ✅ Done |
 | **3** | Engineering & reproducibility spine: CI, `pipeline.py`, `metrics.json` single-source, data manifest | *new* | ✅ Done |
 | **4** | Multi-competition ingestion + data expansion: config-driven pipeline, Module A generalization, Module B cross-league | 4 (reshaped) | 🟡 4a–4d done (4c closed 2026-10-01: 5 held-out tournaments incl. 2 women's); **4e started** 2026-10-03 (3 women's leagues added; Wyscout next, see Phase 4e below) |
-| **5** | xG uncertainty + hierarchical/empirical-Bayes finishing model; header/foot interaction; calibration by stratum | *new* | ⬜ Not started |
+| **5** | xG uncertainty + hierarchical/empirical-Bayes finishing model; header/foot interaction; calibration by stratum | *new* | 🟡 5a ✅ 2026-11-12 (luck range); 5b ✅ 2026-12-06 (pooled finishing: negative result published in How it works + README); 5c–5d not started |
 | **6** | Module B upgrades: Mahalanobis distance, possession-adjusted actions, GMM soft membership, richer creative features | part of old 6 | ⬜ Not started |
 | **7** | New model: 360-context xG + post-shot xG (xGOT) | **3** | ⬜ Not started |
 | **8** | Product layer: lightweight Streamlit app — [spec done](PRODUCT_SPEC.md) 2026-07-01, minimal v1 built 2026-07-04 | **5** | ✅ Done — [live](https://gpfootball-analytics-portfolio.streamlit.app) (deployed 2026-07-09) |
@@ -262,8 +262,11 @@ The ML-depth differentiator: small → big, no new data, directly serves the val
   an exact 90% luck range per player, on the player page and in How it works. Census: 8 of 164
   shooters land outside their range, luck predicts 8.1. Model uncertainty measured and left out
   (~8% of the luck). Numbers in ML_LEARNING_LOG.md.
-- **5b — Hierarchical / empirical-Bayes finishing:** 🟡 model + validation done 2026-11-16
-  (`src/finishing.py`; forward gain carried by Messi; app decision open, CLAUDE.md next steps). per-player finishing random effect over
+- **5b — Hierarchical / empirical-Bayes finishing:** ✅ 2026-12-06. Model + validation 2026-11-16
+  (`src/finishing.py`): the forward gain (9% less error) is carried by Messi (1.5% without him,
+  interval through zero), so no ranking. Guilherme chose to publish the negative result:
+  `python -m src.finishing` → `app_data/finishing.json` → How it works; README Module A.
+  Original scope: per-player finishing random effect over
   baseline xG, shrunk toward zero — the statistically correct goals−xG. Achieves PUP's "real or
   luck" with clean stats. (May add `statsmodels`.)
 - **5c — Header/foot interaction (or split models):** one `body_part` flag assumes identical
@@ -403,6 +406,8 @@ PROGRESS.md / PROGRESS_ARCHIVE.md under the date given.
   That reframes this item: "predict the tournament" becomes a retrospective team-strength model,
   not a shot model. Also seen: [openfootball/worldcup.json](https://github.com/openfootball/worldcup.json)
   (public-domain fixtures/results only).
+  **Rechecked 2026-12-06:** still no World Cup 2026 in `competitions.json` (80 entries; newest
+  update anywhere still 2026-05-26).
 
 ### Open — infrastructure
 
