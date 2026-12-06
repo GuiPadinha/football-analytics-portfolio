@@ -24,6 +24,12 @@ Guilherme: "publica o negativo e procede" (the open decision from 2026-11-16).
 - Tests: 2 in `test_finishing.py` (season order; `summarise` names the planted star and reruns
   without him), 1 smoke test that the page quotes the file. Docs: ROADMAP (Phase 5 row, 5b ✅),
   PRODUCT_SPEC, ARCHITECTURE, CLAUDE.md. StatsBomb rechecked: still no World Cup 2026.
+- **Pushed as `d7da6b1`.** CI: pytest 3.12 and 3.14, app-runtime, warehouse green; dbt-docs
+  failed at `deploy-pages` ("Deployment failed, try again later", GitHub's side; the site kept
+  serving, 200), so this docs commit retries it. Live: How it works shows the new section with
+  the file's figures, Home renders. **The half-updated-deploy fix is proven on Cloud:** the page
+  imported a function new in `views/data.py` and rendered with no reboot.
+- Keep-alive: 60 days from this push is ~2027-02-04 (Calendar reminder on 2027-02-01).
 
 ## 2026-11-16 (session close) — Phase 5b, steps 6 and the finishing model
 

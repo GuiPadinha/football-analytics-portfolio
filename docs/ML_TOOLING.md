@@ -53,6 +53,9 @@ Windows-specific friction hit while building this project. Written so they don't
   name added to `src/presentation.py` and imported by a page. The old `app.py` gave the same
   `ImportError` as the live app; the new one loaded the new code. Not verified on Cloud until
   the next push that changes a shared module: still check the changed pages live after it.
+  **Proven on Cloud 2026-12-06** (`d7da6b1`): How it works imported a function new in
+  `views/data.py` (`load_finishing_summary`) and rendered on the first visit after the push,
+  with no reboot; Home too.
 - **A push redeploys the app, and a visit during the restart fails.** The keep-alive's own
   push-triggered run died after 29 s (browser connection closed), while the same pages loaded
   fine minutes later. On a push the workflow now waits 150 s first.
@@ -491,6 +494,12 @@ py -3.12 -m venv $env:TEMP\fapaudit
 ```
 Result on 2026-10-02: no known vulnerabilities in any pinned package, transitive ones included.
 Delete the venv afterwards.
+
+## The dbt-docs job can fail at GitHub Pages with "Deployment failed, try again later"
+
+Seen 2026-12-06 on `d7da6b1`: every test job green, `actions/deploy-pages` failed with that
+message only (GitHub's side). The site kept serving the previous build. Without `gh` or a token
+a job can't be rerun from here: the next push redeploys, or Guilherme reruns it in the Actions tab.
 
 ## How to use this file
 

@@ -26,9 +26,9 @@ the conclusions-first redesign of 2026-10), 9 ongoing; 6–7 not started. Histor
    use `--from-pandas`). Step 6 done (2026-11-15): the xG training shots can come from the SQL features (`python -m src.pipeline --force --from-warehouse`).
    Splitting `src/similarity.py` (1,200 lines: extraction, per-90, clustering) belongs here: its
    extraction half is what moves to SQL.
-2. **Half-updated deploys:** fixed in code on 2026-11-14 (`src/freshness.py`; ML_TOOLING.md), not
-   yet proven on Cloud. After the next push that changes a shared module, check every new or
-   changed page live; if one breaks, reboot (share.streamlit.io, app, ⋮, Reboot) and reopen it.
+2. **Half-updated deploys:** fixed in code on 2026-11-14 (`src/freshness.py`), **proven on Cloud
+   2026-12-06** (ML_TOOLING.md). Still check every new or changed page live after a push; if one
+   breaks, reboot (share.streamlit.io, app, ⋮, Reboot) and reopen it.
 3. **Phase 5b ✅ 2026-12-06** (Guilherme: publish the negative result). `python -m src.finishing`
    reruns it from the warehouse (~75 s) into `app_data/finishing.json`; How it works and README
    Module A show it. Rerun it after a change to the xG model or the La Liga landing.
