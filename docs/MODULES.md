@@ -98,4 +98,4 @@ This is additional evidence, not a replacement for the headline test set.
    [DATA.md](DATA.md#candidate-alternative--supplementary-data-sources-not-yet-used)
 2. Per-player PUP score: delta between high-pressure and normal league performance rates
 3. Scatter validation: league PUP vs. EURO 2024 knockout-stage performance for the 51-overlap players
-4. `src/similarity.py`'s per-90 architecture is directly reusable — same action-count pattern, split into "high pressure" vs. "normal" buckets
+4. `src/per90.py`'s per-90 architecture is directly reusable — same action-count pattern, split into "high pressure" vs. "normal" buckets

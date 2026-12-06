@@ -9,10 +9,7 @@ two of them have already shipped real bugs ("91th"; a leaky goalkeeper reading a
 
 import pandas as pd
 
-from src.similarity import (
-    GK_PER90_FEATURE_COLUMNS,
-    PER90_FEATURE_COLUMNS,
-)
+from src.per90 import GK_PER90_FEATURE_COLUMNS, PER90_FEATURE_COLUMNS
 from src.similarity import feature_columns_for as similarity_feature_columns_for
 
 STAT_LABELS = {

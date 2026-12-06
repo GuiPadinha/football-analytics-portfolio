@@ -5,12 +5,12 @@ competitions", *Scientific Data* 2019, CC BY 4.0, on figshare (collection 441500
 the five big men's leagues in 2017/18, as one JSON file per competition inside `events.zip`
 (77 MB, ~950 MB unzipped). Downloaded once into `<cache>/wyscout/`, next to the StatsBomb cache.
 
-**Why this is its own module, not another `Dataset` through `similarity.py`:** Wyscout logs the
+**Why this is its own module, not another `Dataset` through `per90.py`:** Wyscout logs the
 same football differently (measured 2026-10-17, ML_LEARNING_LOG.md). Pressures and blocks don't
 exist, a Wyscout "interception" is about 4x as frequent as StatsBomb's, a "key pass" about 0.3x.
 So the tables built here use their own column list (`WY_ACTION_COLUMNS`), and their players must
 never share a similarity space with StatsBomb players. The output *shape* matches
-`similarity.build_season_per90_tables` (same identity columns, `<action>` totals plus
+`per90.build_season_per90_tables` (same identity columns, `<action>` totals plus
 `<action>_p90` rates), so the app's pool code can stack the two and keep them apart by provider.
 
 Other differences from the StatsBomb build, each a deliberate simplification:
@@ -80,7 +80,7 @@ TAG_ACCURATE = 1801
 
 SHOT_SUBEVENTS = {SUBEVENT_SHOT, SUBEVENT_FREE_KICK_SHOT, SUBEVENT_PENALTY}
 
-# StatsBomb's progressive-pass threshold (`similarity.extract_player_match_actions`), in yards.
+# StatsBomb's progressive-pass threshold (`per90.extract_player_match_actions`), in yards.
 PROGRESSIVE_PASS_YARDS = 10
 # A league match lasts 90 minutes on the match sheet; substitutions in stoppage time go past it.
 REGULATION_MINUTES = 90
@@ -403,7 +403,7 @@ def per90_tables(minutes, actions, players, team_names, min_minutes=900, season_
         actions (pandas.DataFrame): `extract_match_actions` output for the season.
         players (dict[int, dict]): `load_players` register.
         team_names (dict[int, str]): `load_team_names` mapping.
-        min_minutes (float): minutes floor, as in `similarity.build_player_per90_features`.
+        min_minutes (float): minutes floor, as in `per90.build_player_per90_features`.
             Applied per (player, team), so a January transfer is two rows, as in StatsBomb.
         season_label (str): appended to `player`, the row key ("Harry Kane · 2017/18").
 
@@ -448,7 +448,7 @@ def per90_tables(minutes, actions, players, team_names, min_minutes=900, season_
 def build_wyscout_per90_tables(dataset, min_minutes=900):
     """Outfield and goalkeeper per-90 tables for one Wyscout competition/season.
 
-    The Wyscout counterpart of `similarity.build_season_per90_tables`.
+    The Wyscout counterpart of `per90.build_season_per90_tables`.
 
     Args:
         dataset (config.Dataset): one of `config.WYSCOUT_SETS`.

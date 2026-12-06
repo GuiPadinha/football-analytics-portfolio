@@ -39,13 +39,8 @@ from src.models import (
     train_baseline_classifier,
     train_logistic_regression,
 )
-from src.similarity import (
-    CLUSTER_K,
-    OUTFIELD_GROUPS,
-    build_player_per90_features,
-    compute_silhouette_scores,
-    scale_features,
-)
+from src.per90 import OUTFIELD_GROUPS, build_player_per90_features
+from src.similarity import CLUSTER_K, compute_silhouette_scores, scale_features
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 METRICS_PATH = REPO_ROOT / "metrics.json"

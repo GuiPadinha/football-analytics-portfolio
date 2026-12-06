@@ -24,8 +24,8 @@ the conclusions-first redesign of 2026-10), 9 ongoing; 6–7 not started. Histor
    the app as an exposure. Step 5 done (2026-11-15): `src.app_data` reads the StatsBomb per-90
    tables from the marts (`src/warehouse_tables.py`; build `tools.warehouse --persist` first, or
    use `--from-pandas`). Step 6 done (2026-11-15): the xG training shots can come from the SQL features (`python -m src.pipeline --force --from-warehouse`).
-   Splitting `src/similarity.py` (1,200 lines: extraction, per-90, clustering) belongs here: its
-   extraction half is what moves to SQL.
+   **Done 2026-12-06:** `src/similarity.py` split; the extraction half is `src/per90.py` (the
+   pandas reference for the marts), the analysis half stays.
 2. **Half-updated deploys:** fixed in code on 2026-11-14 (`src/freshness.py`), **proven on Cloud
    2026-12-06** (ML_TOOLING.md). Still check every new or changed page live after a push; if one
    breaks, reboot (share.streamlit.io, app, ⋮, Reboot) and reopen it.
@@ -93,7 +93,8 @@ src/
   landing.py         ← cache pickles (events, lineups) + match sheets → Parquet, the raw layer dbt reads (`python -m src.landing`)
   features.py        ← xG feature engineering (distance, angle, assist type, flags)
   models.py          ← logistic pipeline, CV, calibration, GBM, player xG table
-  similarity.py      ← per-90 features, league normalisation, clustering, find_similar_players
+  per90.py           ← minutes, positions, action counts → per-90 tables (the pandas reference the dbt marts equal)
+  similarity.py      ← feature sets, league normalisation, percentiles, clustering, lookalikes, PCA
   market_value.py    ← Transfermarkt entity resolution + valuation lookup
   visualisation.py   ← all charts (shot map, radar, calibration, PCA, ...)
   presentation.py    ← labels and formatters: stat names, popular_name, ordinals, market value

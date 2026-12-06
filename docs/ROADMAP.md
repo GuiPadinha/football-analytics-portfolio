@@ -475,6 +475,9 @@ Guilherme's decision yet).
      Leverkusen parity holds (916 shots) and the xG model trains from `int_shot_features`
      (`--from-warehouse`): same AUC, predictions within 4e-14.
   Then update the README's "The dbt layer" and CLAUDE.md's "Next session".
+  7. **Split `similarity.py`** ✅ 2026-12-06: its extraction half (minutes, positions, action
+     counts, per-90 tables) is `src/per90.py`, the pandas reference the marts equal; normalisation,
+     clustering and the lookups stay in `similarity.py`. Pure move: outputs unchanged.
 - **LLM scout reports next to the rule-based text.** Precomputed offline (no API key in the app),
   one per player, then checked automatically: every number an LLM sentence quotes must match the
   player's profile. The rule-based text stays the source of truth (PRODUCT_SPEC.md: "never an

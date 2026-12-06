@@ -245,7 +245,7 @@ their headless twin.
 
 ```
 app.py + views/        the Streamlit app, one script per page
-src/                   ingestion, features, models, similarity, charts, pipeline
+src/                   ingestion, features, per-90 tables, models, similarity, charts, pipeline
 warehouse/             dbt + DuckDB: staging, intermediate, marts, parity tests
 tools/                 dbt runner, headless screenshots of the live app
 notebooks/             01 exploration · 02 xG model · 03 player similarity

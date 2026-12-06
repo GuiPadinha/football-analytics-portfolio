@@ -31,6 +31,25 @@ Guilherme: "publica o negativo e procede" (the open decision from 2026-11-16).
   imported a function new in `views/data.py` and rendered with no reboot.
 - Keep-alive: 60 days from this push is ~2027-02-04 (Calendar reminder on 2027-02-01).
 
+## 2026-12-06 (later) — `similarity.py` split: `src/per90.py` holds the extraction half
+
+Guilherme: "procede" (next step 4 of the plan).
+- **The split:** the 25 names of the extraction half (clock parsing, minutes, positions, action
+  counts, the per-90 season tables, SkillCorner physical features, their column constants) moved
+  to `src/per90.py` (718 lines); `similarity.py` keeps the 20 of the analysis half (feature sets,
+  percentiles, normalisation, K-means, lookalikes, pair closeness, PCA; 504 lines), importing five
+  column constants from `per90`. A pure move: no function body changed. Importers rewritten by
+  name (13 files), notebook 03's import too; `tests/test_similarity.py` split by what each test
+  calls (18 to the new `tests/test_per90.py`, 26 stay).
+- **Proof the move changed nothing:** 332 tests pass; `python -m src.pipeline` gives the same
+  `metrics.json`, manifest and PNGs (only CRLF on the two JSONs, reverted); `python -m
+  src.app_data` gives the same four tables (within 1e-9) and a byte-identical `findings.json`
+  (Parquet bytes differed, content not, so the committed file stays); notebook 03 runs clean
+  top to bottom (`nbconvert --execute`, output to the temp folder).
+- The first `src.app_data` run died reading a Parquet it had just written ("magic bytes not
+  found"); the rerun passed. Drive sync, most likely: ML_TOOLING.md.
+- Docs: ARCHITECTURE (layers, import table), PRODUCT_SPEC, MODULES, README map, CLAUDE.md, ROADMAP.
+
 ## 2026-11-16 (session close) — Phase 5b, steps 6 and the finishing model
 
 Commits this session: 2d4b0cc, b23ee7f, 4d9bf50, ee6bc8f (dbt steps 2-5 + README), 6679b2b (step 6),

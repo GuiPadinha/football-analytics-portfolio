@@ -1,6 +1,6 @@
 """Unit tests for the sparse-column accessors in src/data_loader.py.
 
-Shared by features.py and similarity.py: statsbombpy omits a column entirely from a match's
+Shared by features.py and per90.py: statsbombpy omits a column entirely from a match's
 events DataFrame if zero events in that match have it set, so a plain `df[column]` access risks
 a KeyError on an otherwise ordinary match. Moved here from similarity.py (Phase 4 data expansion)
 once features.py needed the same guard on a real new-competition failure — see test_features.py's

@@ -2,7 +2,7 @@
 
 One row per shot: geometry (distance and angle to goal), how it was struck (header, first
 time, under pressure), set-piece flags, how it was created (assist type) and the game state.
-The per-90 player features for Module B live in `similarity.py`.
+The per-90 player features for Module B live in `per90.py`.
 """
 
 import numpy as np

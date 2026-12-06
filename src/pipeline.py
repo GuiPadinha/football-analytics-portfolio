@@ -37,17 +37,11 @@ from src.models import (
     train_gradient_boosting,
     train_logistic_regression,
 )
+from src.per90 import (
+    OUTFIELD_GROUPS, PER90_FEATURE_COLUMNS, PER90_TABLE_COLUMNS, build_player_per90_features,
+)
 from src.similarity import (
-    CLUSTER_K,
-    OUTFIELD_GROUPS,
-    PER90_FEATURE_COLUMNS,
-    PER90_TABLE_COLUMNS,
-    build_player_per90_features,
-    compute_elbow_scores,
-    compute_silhouette_scores,
-    fit_kmeans,
-    run_pca,
-    scale_features,
+    CLUSTER_K, compute_elbow_scores, compute_silhouette_scores, fit_kmeans, run_pca, scale_features,
 )
 from src.visualisation import (
     plot_calibration_curve,

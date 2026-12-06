@@ -17,11 +17,8 @@ from src.presentation import (
     percentile_tier,
     popular_name,
 )
-from src.similarity import (
-    ACTION_COLUMNS,
-    GK_ACTION_COLUMNS,
-    GK_PER90_FEATURE_COLUMNS,
-    PER90_FEATURE_COLUMNS,
+from src.per90 import (
+    ACTION_COLUMNS, GK_ACTION_COLUMNS, GK_PER90_FEATURE_COLUMNS, PER90_FEATURE_COLUMNS,
 )
 
 

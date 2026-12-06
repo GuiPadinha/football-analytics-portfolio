@@ -52,15 +52,10 @@ from src.findings import write_findings
 from src.market_value import INITIAL_AND_SURNAME, build_market_value_table
 from src.models import build_player_xg_table, out_of_fold_xg
 from src.pipeline import build_shot_tables
-from src.similarity import (
-    CLUSTER_K,
-    GK_PER90_FEATURE_COLUMNS,
-    OUTFIELD_GROUPS,
-    PER90_FEATURE_COLUMNS,
-    build_season_per90_tables,
-    fit_kmeans,
-    normalize_within_competition,
+from src.per90 import (
+    GK_PER90_FEATURE_COLUMNS, OUTFIELD_GROUPS, PER90_FEATURE_COLUMNS, build_season_per90_tables,
 )
+from src.similarity import CLUSTER_K, fit_kmeans, normalize_within_competition
 from src.warehouse_tables import connect_warehouse, read_season_per90_tables
 from src.wyscout import WY_GK_PER90_FEATURE_COLUMNS, WY_PER90_FEATURE_COLUMNS, build_wyscout_per90_tables
 

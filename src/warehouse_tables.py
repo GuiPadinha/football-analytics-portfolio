@@ -6,7 +6,7 @@ persisted DuckDB file that `python -m tools.warehouse --persist` builds. What st
 what needs a model or a fit: league normalisation, K-means, the xG model, Wyscout (no dbt models).
 
 The marts were built to be drop-in: same columns, same dtypes, same values as
-`similarity.build_season_per90_tables` (the dbt parity tests hold them equal), and here the same
+`per90.build_season_per90_tables` (the dbt parity tests hold them equal), and here the same
 row order, because K-means' result depends on the order of its rows. `tests/test_warehouse_tables`
 checks the shape of what this returns; the full equality against pandas is checked locally, where
 the event cache exists (docs/PROGRESS.md, 2026-11-15).
@@ -68,7 +68,7 @@ def read_season_per90_tables(connection, competition_id, season_id):
         season_id (int): StatsBomb season id.
 
     Returns:
-        tuple[pandas.DataFrame, pandas.DataFrame]: as `similarity.build_season_per90_tables`.
+        tuple[pandas.DataFrame, pandas.DataFrame]: as `per90.build_season_per90_tables`.
 
     Raises:
         ValueError: the warehouse has no rows for this season (not landed, or not built), so the

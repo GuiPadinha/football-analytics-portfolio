@@ -72,7 +72,7 @@ The pages are thin: what they say is decided in tested `src/` functions.
 
 | Panel | Backend | File |
 |---|---|---|
-| Player pool, per-90 stats, clusters | `build_player_per90_features`, `build_goalkeeper_per90_features`, `normalize_within_competition`, `fit_kmeans` (precomputed by `src/app_data.py`) | [similarity.py](../src/similarity.py), [app_data.py](../src/app_data.py) |
+| Player pool, per-90 stats, clusters | `build_player_per90_features`, `build_goalkeeper_per90_features`, `normalize_within_competition`, `fit_kmeans` (precomputed by `src/app_data.py`) | [per90.py](../src/per90.py) (or the dbt marts), [similarity.py](../src/similarity.py), [app_data.py](../src/app_data.py) |
 | Percentile bars (league standing) | `league_adjusted_percentiles`, `profile._stat_bars`, `top_share` | [similarity.py](../src/similarity.py), [profile.py](../src/profile.py), [narrative.py](../src/narrative.py) |
 | Short version | `build_short_version` (style, finishing or saves, price or closest match) | [narrative.py](../src/narrative.py) |
 | Finishing + shot map | `finishing_from_shots` (exact odds), `describe_finishing`, `components.shot_map` | [narrative.py](../src/narrative.py), [components.py](../views/components.py) |

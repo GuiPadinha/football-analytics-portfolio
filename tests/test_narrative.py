@@ -32,7 +32,8 @@ from src.narrative import (
     likely_goals_range,
     top_share,
 )
-from src.similarity import GK_PER90_FEATURE_COLUMNS, PER90_FEATURE_COLUMNS, PairCloseness
+from src.per90 import GK_PER90_FEATURE_COLUMNS, PER90_FEATURE_COLUMNS
+from src.similarity import PairCloseness
 
 
 def _percentiles(columns, **values):

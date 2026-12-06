@@ -73,7 +73,7 @@ def _announce_first_download():
 def _statsbomb():
     """statsbombpy's `sb` API, imported on first use rather than at module import.
 
-    Lazy on purpose: `similarity` (and through it the deployed app) imports this module for the
+    Lazy on purpose: `per90` (and through it `similarity` and the deployed app) imports this module for the
     sparse-column helpers below but never downloads anything, so the app's runtime requirements
     don't need statsbombpy or kloppy at all (requirements.txt vs. requirements-dev.txt).
     """
@@ -89,7 +89,7 @@ def safe_bool_column(df, column):
     that match actually has it set (e.g. `pass_goal_assist` is missing entirely from matches with
     zero assists, `shot_first_time` from a match with zero first-time shots) — sparse flag columns
     can't be accessed directly without risking a KeyError on an otherwise ordinary match. Shared
-    by `features.py` and `similarity.py`, both of which hit this on different sparse columns.
+    by `features.py` and `per90.py`, both of which hit this on different sparse columns.
     """
     if column not in df.columns:
         return pd.Series(False, index=df.index)

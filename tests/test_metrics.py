@@ -28,7 +28,7 @@ from src.metrics import (
     compute_xg_metrics,
 )
 from src.models import ASSIST_TYPES
-from src.similarity import PER90_FEATURE_COLUMNS
+from src.per90 import PER90_FEATURE_COLUMNS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 

@@ -14,10 +14,10 @@ else in the repo shows the shape of `src/` end-to-end.
 
 ```
 Layer 0 — ingestion:       data_loader.py, net.py (TLS trust store + retry/backoff), config.py
-Layer 1 — feature build:   features.py (Module A), similarity.py (Module B),
+Layer 1 — feature build:   features.py (Module A), per90.py (Module B),
                             market_value.py (external enrichment, Phase 9)
-Layer 2 — model/analysis:  models.py                (Module A only — Module B's clustering
-                                                       already lives inside similarity.py)
+Layer 2 — model/analysis:  models.py (Module A), similarity.py (Module B: normalisation,
+                                                       clustering, lookups; split from per90.py 2026-12-06)
 Layer 3 — presentation:    visualisation.py (charts), presentation.py (the app's text/labels),
                             narrative.py (rule-based sentences: short version, Compare verdict),
                             profile.py (what a page shows, per player / per pair), findings.py (Home cards)
@@ -42,20 +42,21 @@ rebuilding every output PNG/manifest/metric.
 |---|---|---|
 | `config.py` | — | `manifest.py`, `metrics.py`, `pipeline.py`, `app_data.py` |
 | `net.py` | — | `data_loader.py`, `market_value.py` |
-| `data_loader.py` | `net` | `features.py`, `similarity.py`, `manifest.py` |
+| `data_loader.py` | `net` | `features.py`, `per90.py`, `manifest.py` |
 | `features.py` | `data_loader` | `pipeline.py` (+ notebook 02) |
-| `similarity.py` | `data_loader` | `metrics.py`, `pipeline.py`, `app_data.py`, `presentation.py`, `profile.py`, `views/` (+ notebook 03) |
+| `per90.py` | `data_loader` | `similarity.py` (column constants), `metrics.py`, `pipeline.py`, `app_data.py`, `presentation.py` (column constants), `warehouse_tables.py` (docs: the parity reference) (+ notebook 03) |
+| `similarity.py` | `per90` (column constants), `wyscout` (column constants) | `metrics.py`, `pipeline.py`, `app_data.py`, `presentation.py`, `profile.py`, `findings.py`, `views/` (+ notebook 03) |
 | `models.py` | — | `metrics.py`, `pipeline.py`, `app_data.py` (+ notebook 02) |
 | `visualisation.py` | — | `pipeline.py` (+ notebooks 02/03; the app no longer uses it) |
-| `presentation.py` | `similarity` (column constants) | `app.py`, `narrative.py` |
+| `presentation.py` | `per90` (column constants), `similarity` | `app.py`, `narrative.py` |
 | `profile.py` | `config`, `narrative`, `presentation`, `similarity` | `findings.py`, `views/` |
 | `findings.py` | `narrative`, `presentation`, `profile`, `similarity` | `app_data.py` (writes `app_data/findings.json`) |
 | `narrative.py` | `presentation` | `profile.py`, `findings.py` |
 | `market_value.py` | `net` | `app_data.py` |
 | `manifest.py` | `config`, `data_loader` | `pipeline.py` |
-| `metrics.py` | `config`, `models`, `similarity` | `pipeline.py` |
-| `pipeline.py` | `config`, `features`, `manifest`, `metrics`, `models`, `similarity`, `visualisation` | `app_data.py` (reuses its constants + shot-table cache); also the entry point `python -m src.pipeline` |
-| `app_data.py` | `config`, `market_value`, `models`, `pipeline`, `similarity`, `warehouse_tables` | — (top-level entry point, `python -m src.app_data`) |
+| `metrics.py` | `config`, `models`, `per90`, `similarity` | `pipeline.py` |
+| `pipeline.py` | `config`, `features`, `manifest`, `metrics`, `models`, `per90`, `similarity`, `visualisation` | `app_data.py` (reuses its constants + shot-table cache); also the entry point `python -m src.pipeline` |
+| `app_data.py` | `config`, `market_value`, `models`, `per90`, `pipeline`, `similarity`, `warehouse_tables` | — (top-level entry point, `python -m src.app_data`) |
 | `warehouse_tables.py` | `data_loader` (cache dir); duckdb, imported inside its function | `app_data.py`: the StatsBomb per-90 tables come from the dbt marts since 2026-11-15 (`--from-pandas` for the old path) |
 | `finishing.py` | `config`, `models`, `presentation`; `warehouse_tables` and `features` inside `main` | — (entry point `python -m src.finishing`, writes `app_data/finishing.json`, which How it works reads) |
 | `freshness.py` | — | `app.py` (first import: drops stale `src.*`/`views.*` modules after a deploy) |
@@ -75,7 +76,7 @@ for a different reason:** it isn't StatsBomb-specific at all — its only inputs
 itself. `app_data.py` is the only caller, and the only place that decides *which* per-90 table's
 players get matched.
 
-**`features.py` and `similarity.py` don't import `config.py` either**, even though the whole
+**`features.py` and `per90.py` don't import `config.py` either**, even though the whole
 project is "about" specific StatsBomb competitions. `build_training_dataset(datasets)` and
 `build_player_per90_features(competition_id, season_id)` take plain ids/`Dataset` objects as
 *parameters* — the caller decides which competitions to pull. `config.py`'s named constants
@@ -86,7 +87,7 @@ and the glue layer — the feature/model/plot functions underneath don't change.
 
 **`data_loader.py` isn't just network I/O** — it also holds `safe_bool_column`/`safe_column`,
 small shared helpers for StatsBomb's sparse-column quirk (a flag column is absent entirely from a
-match's events if nothing in that match set it). `similarity.py` needed this from the start;
+match's events if nothing in that match set it). `per90.py` (then part of `similarity.py`) needed this from the start;
 `features.py` didn't need it until Phase 4 added a competition where the gap was real (Barcelona
 2020/21 has one match with zero first-time shots) and a bare column access crashed. Both now
 import the helpers from `data_loader.py` rather than each defining their own — the fix that
@@ -106,7 +107,7 @@ consumed by column name elsewhere, with no shared type checking anything.
 hard-assume exactly these names — renaming a column in `features.py` breaks `models.py` silently
 (a `KeyError`, not a type error) until a test or a run catches it.
 
-`similarity.build_player_per90_features` produces `position_group` plus one `<action>_p90` column
+`per90.build_player_per90_features` produces `position_group` plus one `<action>_p90` column
 per `ACTION_COLUMNS`. `scale_features`, `compute_silhouette_scores`, `fit_kmeans`, and
 `metrics.compute_similarity_metrics` all key off `PER90_FEATURE_COLUMNS` — the single place that
 list is defined.
@@ -154,7 +155,7 @@ not a fork of the main chain — `config.TEST_SETS`/`shots_test.parquet`/the hea
 data_loader.load_events / load_lineups / load_matches (per-match, disk-cached)
         │
         ▼
-similarity.build_player_per90_features
+per90.build_player_per90_features
    (compute_minutes_played → resolve_season_positions, extract_player_match_actions)
         │
         ▼  (data/player_per90_pl_2015_16.pkl — pickle cache, Phase 2)

@@ -501,6 +501,13 @@ Seen 2026-12-06 on `d7da6b1`: every test job green, `actions/deploy-pages` faile
 message only (GitHub's side). The site kept serving the previous build. Without `gh` or a token
 a job can't be rerun from here: the next push redeploys, or Guilherme reruns it in the Actions tab.
 
+## `src.app_data` can die reading a Parquet it has just written ("magic bytes not found")
+
+Seen once, 2026-12-06: `pyarrow.lib.ArrowInvalid: ... Parquet magic bytes not found in footer`
+right after `app_data/player_per90.parquet` was rewritten; an immediate rerun passed and the
+tables matched the committed ones. Not verified, but the likely cause is the Drive client still
+holding or uploading the file (the working tree is cloud-synced). Rerun before debugging.
+
 ## How to use this file
 
 - Hit a real environment/tooling obstacle this session (network, encoding, kernel, caching, a silent tool failure)? Add it here **before** the session ends, dated only if the fix might later change — most of these don't need a date, just the symptom and the fix. Don't wait for a retrospective "were there any obstacles?" question to write them down.

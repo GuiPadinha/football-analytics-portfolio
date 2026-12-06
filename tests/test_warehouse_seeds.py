@@ -4,7 +4,7 @@ import csv
 from pathlib import Path
 
 from src import config
-from src.similarity import POSITION_GROUPS
+from src.per90 import POSITION_GROUPS
 
 SEEDS = Path(__file__).resolve().parent.parent / "warehouse" / "seeds"
 

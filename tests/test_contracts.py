@@ -1,6 +1,6 @@
 """Tests for the cross-module data contracts documented in docs/ARCHITECTURE.md.
 
-`features.py` and `similarity.py` produce DataFrames whose column names `models.py`/
+`features.py` and `per90.py` produce DataFrames whose column names `models.py`/
 `metrics.py` hard-assume, with nothing but convention enforcing the match — a renamed
 column would surface as a silent KeyError at run time, not at import time. These tests
 pin the contract so a mismatch fails in CI instead of on someone's laptop mid-demo.
@@ -11,7 +11,7 @@ import pandas as pd
 
 from src.features import extract_shot_features
 from src.models import ASSIST_TYPES, BOOLEAN_FEATURES, NUMERIC_FEATURES
-from src.similarity import ACTION_COLUMNS, PER90_FEATURE_COLUMNS
+from src.per90 import ACTION_COLUMNS, PER90_FEATURE_COLUMNS
 
 
 def test_extract_shot_features_output_covers_every_model_input_column():

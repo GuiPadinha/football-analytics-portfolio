@@ -11,7 +11,7 @@ import pandas as pd
 
 from src import config
 from src.pipeline import build_generalisation_table, build_shot_tables, build_similarity_table
-from src.similarity import PER90_TABLE_COLUMNS
+from src.per90 import PER90_TABLE_COLUMNS
 
 
 def _fake_builder(calls, marker):
