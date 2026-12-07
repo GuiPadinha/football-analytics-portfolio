@@ -42,3 +42,6 @@ Thumbs.db
 
 # dbt's per-machine anonymous id (written when a dbt command runs outside tools/warehouse.py)
 warehouse/.user.yml
+
+# Local-only notes (interview prep and the like): stay on this machine and in Drive, never pushed
+local/

@@ -32,8 +32,12 @@ the conclusions-first redesign of 2026-10), 9 ongoing; 6–7 not started. Histor
 3. **Phase 5b ✅ 2026-12-06** (Guilherme: publish the negative result). `python -m src.finishing`
    reruns it from the warehouse (~75 s) into `app_data/finishing.json`; How it works and README
    Module A show it. Rerun it after a change to the xG model or the La Liga landing.
-4. More men's data, if wanted: Understat (Phase 4e list), which would also test 5b beyond one
-   club. Wyscout shots rejected for xG on 10-17 (ML_LEARNING_LOG.md); MPG Stats parked (DATA.md).
+4. **Understat is next (Guilherme, 2026-12-07)**, to test 5b beyond one club (with Understat's own
+   xG as the baseline, since its shots lack first-time and pressure flags) and to add a new source to
+   the warehouse. Step 1 is a pilot: one league-season landed and looked at, then his OK for the
+   rest. **Blocked on 2026-12-07:** understat.com answered "We will come back soon" to every page,
+   in curl and in real Chrome; no public notice found. Agreed: wait a few days, retry on 2026-12-10
+   (Calendar); if still down, a Kaggle mirror (needs his API token). Wyscout shots rejected for xG on 10-17 (ML_LEARNING_LOG.md); MPG Stats parked (DATA.md).
 5. **Keep-alive deadline:** GitHub pauses the scheduled keep-alive after 60 days without a commit.
    Count from the last push (Calendar reminder on 2027-02-01, from the 2026-12-06 push).
 
@@ -45,6 +49,8 @@ Drive); run Python with `PYTHONDONTWRITEBYTECODE=1` so no `__pycache__` gets syn
 `$FAP_CACHE_DIR` = `C:\Users\guilh\fap-cache` (local only, re-downloadable). Fresh clone:
 `git config core.hooksPath .githooks` once. Live app on Python 3.14, local 3.12, CI tests both.
 The pre-Drive snapshot (2026-10-10) is in `OneDrive ISCTE (arquivo)\_snapshots` in Drive.
+`local/` is git-ignored (2026-12-07): his local-only notes, e.g. `guiao_demo.md`, a copy of the
+interview demo script whose master is a Google Doc in `Trabalho\Candidaturas`.
 
 Key numbers: xG logistic test ROC-AUC **0.765** (EURO 2024, in-game shots only, penalty shootouts
 dropped). Five more held-out tournaments rank as well (0.76–0.81): World Cup 2022 0.808, AFCON 2023
