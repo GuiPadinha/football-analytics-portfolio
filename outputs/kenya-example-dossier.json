@@ -1,0 +1,46 @@
+{
+  "name": "Example Winger",
+  "fictional_example": true,
+  "country": "Kenya",
+  "position_group": "Forward",
+  "age": 19,
+  "club": "Example KPL Club",
+  "minutes": 1840,
+  "goals_per90": 0.29,
+  "assists_per90": 0.24,
+  "evidence": {
+    "age": "documented",
+    "minutes": "match-sheet",
+    "goals": "video-timestamped",
+    "assists": "coach-confirmed"
+  },
+  "video_links": [
+    "https://example.invalid/highlights"
+  ],
+  "gbe_estimate": {
+    "international": 0,
+    "minutes": 0,
+    "league": 2,
+    "total": 2,
+    "auto_pass": false,
+    "passes": false,
+    "exceptions_panel_range": false,
+    "esc_age_eligible": true,
+    "note": "Floor estimate: continental and league-finish points (Tables 3-5) excluded."
+  },
+  "dossier_ready": true,
+  "missing": [],
+  "summary": [
+    "Example Winger (fictional example): forward, Kenya, age 19, Example KPL Club. 1840 minutes, 0.29 goals/90, 0.24 assists/90.",
+    "Evidence: coach-confirmed x1, documented x1, match-sheet x1, video-timestamped x1.",
+    "England GBE estimate: 2/15 -- not viable on points now. ESC-age-eligible, so a club ESC place is the only England route now. Aim first at a development league or a stronger continental club, where minutes raise the score.",
+    "Dossier: ready to send."
+  ],
+  "red_flags": [
+    "Paying anyone for a trial, a visa letter, or a 'registration fee' -- stop.",
+    "An agent who cannot show a FIFA licence number you can check.",
+    "A trial invitation with no named club, no dates, and no club email domain.",
+    "Pressure to travel on a tourist visa and 'sort the permit later'.",
+    "Anyone asking you to state a different age or date of birth."
+  ]
+}

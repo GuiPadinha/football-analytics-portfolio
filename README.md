@@ -294,3 +294,14 @@ The code is under the [MIT licence](LICENSE). The data is not mine and keeps its
   [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) mirror.
 
 Details and caveats for each source are in [docs/DATA.md](docs/DATA.md).
+
+## Pathway: players outside the data
+
+Most talent is not in StatsBomb or Wyscout. Pathway is for that player, anywhere:
+a dossier a foreign scout can trust, because every field is labelled by evidence
+(self-reported / coach-confirmed / match-sheet / video-timestamped; age documented
+or not shown), plus an honest England GBE floor estimate (FA men's Tables 1/2/6,
+2026/27) and trial-readiness red flags. Worked examples are fictional and labelled:
+a Kenyan winger (GBE floor 2/15 -- development league first, ESC-age-eligible) and
+a Jamaican striker (8/15), same code, different starting points. Sample dossiers in
+`outputs/kenya-example-dossier.json` and `outputs/jamaica-example-dossier.json`.

@@ -1,0 +1,47 @@
+{
+  "name": "Example Striker",
+  "fictional_example": true,
+  "country": "Jamaica",
+  "position_group": "Forward",
+  "age": 22,
+  "club": "Example USL Club",
+  "minutes": 2210,
+  "goals_per90": 0.45,
+  "assists_per90": 0.12,
+  "evidence": {
+    "age": "documented",
+    "minutes": "match-sheet",
+    "goals": "video-timestamped",
+    "assists": "match-sheet"
+  },
+  "video_links": [
+    "https://example.invalid/highlights",
+    "https://example.invalid/full-match"
+  ],
+  "gbe_estimate": {
+    "international": 1,
+    "minutes": 3,
+    "league": 4,
+    "total": 8,
+    "auto_pass": false,
+    "passes": false,
+    "exceptions_panel_range": false,
+    "esc_age_eligible": true,
+    "note": "Floor estimate: continental and league-finish points (Tables 3-5) excluded."
+  },
+  "dossier_ready": true,
+  "missing": [],
+  "summary": [
+    "Example Striker (fictional example): forward, Jamaica, age 22, Example USL Club. 2210 minutes, 0.45 goals/90, 0.12 assists/90.",
+    "Evidence: documented x1, match-sheet x2, video-timestamped x1.",
+    "England GBE estimate: 8/15 -- not viable on points now. ESC-age-eligible, so a club ESC place is the only England route now. Aim first at a development league or a stronger continental club, where minutes raise the score.",
+    "Dossier: ready to send."
+  ],
+  "red_flags": [
+    "Paying anyone for a trial, a visa letter, or a 'registration fee' -- stop.",
+    "An agent who cannot show a FIFA licence number you can check.",
+    "A trial invitation with no named club, no dates, and no club email domain.",
+    "Pressure to travel on a tourist visa and 'sort the permit later'.",
+    "Anyone asking you to state a different age or date of birth."
+  ]
+}
